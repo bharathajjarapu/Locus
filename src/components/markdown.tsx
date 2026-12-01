@@ -2,6 +2,8 @@ import { memo, useMemo } from "react";
 import katex from "katex";
 import { Marked } from "marked";
 import Prism from "prismjs";
+import "katex/dist/katex.min.css";
+import "prismjs/themes/prism-tomorrow.min.css";
 import "prismjs/components/prism-markup";
 import "prismjs/components/prism-css";
 import "prismjs/components/prism-clike";
@@ -34,6 +36,8 @@ const aliases: Record<string, string> = {
   rs: "rust",
   yml: "yaml",
 };
+
+export const stylesheet = `https://cdn.jsdelivr.net/npm/katex@${katex.version}/dist/katex.min.css`;
 
 // Escapes text for safe use inside HTML
 export const escape = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);

@@ -10,7 +10,7 @@ import { Pick } from "@/components/pick";
 import { Message, MessageContent, MessageFooter } from "@/components/ui/message";
 import { Spinner } from "@/components/ui/spinner";
 import { atom } from "@/lib/atom";
-import { speak, stop, useVoice } from "@/lib/speech";
+import { speak, stop, usePlayback } from "@/lib/speech";
 import type { Message as Entry, Source } from "@/lib/store";
 
 type Renderer = typeof import("@/components/markdown").default;
@@ -21,14 +21,13 @@ let loading: Promise<void> | undefined;
 const load = () => (loading ??= import("@/components/markdown").then((module) => {
   formatter.set({ view: module.default, error: "" });
 }).catch(() => {
-  loading = undefined;
   formatter.set({ error: "Formatting could not load." });
 }));
 
 // Off-screen rows skip layout and paint, so long chats stay fast while streaming
 const row = "[contain-intrinsic-size:auto_6rem] [content-visibility:auto]";
 // Row actions fade in on hover on desktop, always visible on touch
-const actions = "gap-0.5 transition-opacity md:opacity-0 md:group-hover/message:opacity-100 md:focus-within:opacity-100";
+const actions = "gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-hover/message:opacity-100 focus-within:opacity-100";
 
 type Props = {
   message: Entry;
@@ -49,7 +48,7 @@ function Markdown(props: Parameters<Renderer>[0]) {
   useEffect(() => { void load(); }, []);
   return View ? <View {...props} /> : <>
     <p className="whitespace-pre-wrap">{props.text}</p>
-    {error && <p role="alert">{error} <Button variant="ghost" size="sm" onClick={() => void load()}>Retry formatting</Button></p>}
+    {error && <p role="alert">{error} <Button variant="ghost" size="sm" onClick={() => window.location.reload()}>Reload page</Button></p>}
   </>;
 }
 
@@ -85,24 +84,18 @@ function Fold({ label, open, children }: { label: ReactNode; open?: boolean; chi
 // One message in the chat, either from the user or the model
 export const Turn = memo(function Turn({ message, index, last, busy, nerd, think, onEdit, onFork, onRetry, onSource }: Props) {
   const [draft, setDraft] = useState<string | null>(null);
-  const voice = useVoice();
-  const reading = voice.id === message.id && voice.playing;
+  const voice = usePlayback(message.id);
+  const reading = !!voice?.playing;
   const waiting = busy && last && !message.content;
   useEffect(() => () => stop(message.id), [message.id, message.content]);
 
   if (message.role === "user") {
     return (
-      <Message align="end" className={row}>
+      <Message align="end" role="article" aria-label="Your message" className={row}>
         <MessageContent>
           {draft === null ? (
-            <div className="flex max-w-full items-center gap-1 self-end">
-              <MessageFooter className={`${actions} px-0`}>
-                <Button variant="ghost" size="icon-sm" aria-label="Edit" disabled={busy} onClick={() => setDraft(message.content)}>
-                  <HugeiconsIcon icon={PencilEdit01Icon} />
-                </Button>
-                <Copy text={message.content} />
-              </MessageFooter>
-              <div className="flex max-w-full flex-col items-end gap-1.5">
+            <div className="flex max-w-[min(100%,36rem)] flex-col items-end gap-1 self-end">
+              <div className="flex max-w-full min-w-0 flex-col items-end gap-1.5">
                 {message.files && (
                   <div className="flex flex-wrap justify-end gap-1.5">
                     {message.files.map((file, index) => (
@@ -111,21 +104,28 @@ export const Turn = memo(function Turn({ message, index, last, busy, nerd, think
                   </div>
                 )}
                 <Bubble variant="secondary" className="max-w-full">
-                  <BubbleContent className="text-base whitespace-pre-wrap">{message.content}</BubbleContent>
+                  <BubbleContent className="rounded-2xl rounded-ee-sm px-4 py-2.5 text-base whitespace-pre-wrap">{message.content}</BubbleContent>
                 </Bubble>
               </div>
+              <MessageFooter className={`${actions} px-0`}>
+                <Button variant="ghost" size="icon-sm" aria-label="Edit" disabled={busy} onClick={() => setDraft(message.content)}>
+                  <HugeiconsIcon icon={PencilEdit01Icon} />
+                </Button>
+                <Copy text={message.content} />
+              </MessageFooter>
             </div>
           ) : (
             <InputGroup className={`${frame} w-full`}>
               <InputGroupTextarea
                 autoFocus
+                aria-label="Edit message"
                 rows={1}
                 className="max-h-48 min-h-0"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Escape") setDraft(null);
-                  if (event.key === "Enter" && !event.shiftKey && draft.trim()) {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && draft.trim()) {
                     event.preventDefault();
                     onEdit(draft, index);
                   }
@@ -147,12 +147,12 @@ export const Turn = memo(function Turn({ message, index, last, busy, nerd, think
   }
 
   return (
-    <Message className={row}>
+    <Message role="article" aria-label="Assistant reply" className={row}>
       <MessageContent>
         <Bubble variant="ghost">
           <BubbleContent className="text-base">
             {(message.thought || (waiting && think)) && (
-              <Fold label={waiting ? <span className="shimmer">Thinking…</span> : "Thought process"} open={waiting}>
+              <Fold label={waiting ? "Thinking…" : "Thought process"} open={waiting}>
                 {message.thought}
               </Fold>
             )}
@@ -164,7 +164,7 @@ export const Turn = memo(function Turn({ message, index, last, busy, nerd, think
             {message.content ? (
               <Markdown text={message.content} sources={message.sources} onSource={onSource} />
             ) : (
-              !message.thought && !think && <span className="shimmer">Thinking…</span>
+              waiting && !message.thought && !think && <span className="text-muted-foreground">Generating reply…</span>
             )}
           </BubbleContent>
         </Bubble>
@@ -177,7 +177,7 @@ export const Turn = memo(function Turn({ message, index, last, busy, nerd, think
           </details>
         )}
         {!(busy && last) && (
-          <MessageFooter className={reading ? "gap-0.5" : actions}>
+          <MessageFooter className={reading ? "flex-wrap gap-0.5" : `flex-wrap ${actions}`}>
             <Copy text={message.content} />
             <Button
               variant="ghost"
@@ -188,7 +188,7 @@ export const Turn = memo(function Turn({ message, index, last, busy, nerd, think
               disabled={!message.content.trim()}
               onClick={() => reading ? stop(message.id) : void speak(message.id, message.content)}
             >
-              {reading && voice.loading ? <Spinner aria-label="Loading voice" /> : <HugeiconsIcon icon={reading ? StopIcon : VolumeHighIcon} />}
+              {reading && voice?.loading ? <Spinner aria-label="Loading voice" /> : <HugeiconsIcon icon={reading ? StopIcon : VolumeHighIcon} />}
             </Button>
             <Button variant="ghost" size="icon-sm" aria-label="Fork" onClick={() => onFork(index)}>
               <HugeiconsIcon icon={GitForkIcon} />
@@ -208,7 +208,7 @@ export const Turn = memo(function Turn({ message, index, last, busy, nerd, think
             )}
           </MessageFooter>
         )}
-        {voice.id === message.id && voice.error && <p role="alert" className="text-sm text-destructive">{voice.error}</p>}
+        {voice?.error && <p role="alert" className="text-sm text-destructive">{voice.error}</p>}
       </MessageContent>
     </Message>
   );

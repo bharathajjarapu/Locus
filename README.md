@@ -56,7 +56,7 @@ flowchart LR
   UI --> Store[(localStorage)]
 ```
 
-[engine.ts](src/lib/engine.ts) creates independent wllama workers for chat, embeddings and vision. Each owns its weights and KV cache. Chat streams text, reasoning and tool calls through llama.cpp WebAssembly on CPU or WebGPU. Pinned [runtime assets](src/assets/wllama/README.md) include Bonsai transforms missing from the npm binaries.
+[engine.ts](src/lib/engine.ts) creates independent wllama workers for chat, embeddings and vision. Each owns its weights and KV cache. Chat streams text, reasoning and tool calls through llama.cpp WebAssembly on CPU or WebGPU. Vite bundles the matching wllama and compatibility WASM packages alongside the app.
 
 React 19, Vite, Tailwind 4 and Base UI provide the interface. IndexedDB stores documents, vectors and memory; localStorage stores chats and settings; OPFS caches GGUF weights.
 

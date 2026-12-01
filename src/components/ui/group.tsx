@@ -44,7 +44,7 @@ function InputGroupAddon({
         if ((e.target as HTMLElement).closest("button")) {
           return
         }
-        e.currentTarget.parentElement?.querySelector<HTMLElement>("input, textarea")?.focus()
+        e.currentTarget.parentElement?.querySelector<HTMLElement>('[data-slot="input-group-control"]')?.focus()
       }}
       {...props}
     />

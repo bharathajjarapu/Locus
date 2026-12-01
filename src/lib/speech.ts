@@ -8,6 +8,8 @@ export const speakers = [
 ];
 const voice = atom({ id: "", playing: false, loading: false, error: "", dictating: false, sizes: {} as Record<string, number> });
 export const useVoice = voice.use;
+// Subscribes a message only to its own playback state.
+export const usePlayback = (id: string) => voice.select((state) => state.id === id ? state : null);
 let engine: Promise<import("sanotts-web").SanoTTS> | undefined;
 let audio: AudioContext | undefined;
 let source: AudioBufferSourceNode | undefined;

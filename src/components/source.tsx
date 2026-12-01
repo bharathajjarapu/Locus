@@ -345,14 +345,14 @@ export default function Source({ source, onClose }: { source: Citation; onClose:
   }, [source.doc]);
 
   return (
-    <aside aria-label="Document source" className={`absolute inset-0 z-30 flex min-h-0 min-w-0 flex-col border-l bg-background md:static md:w-[45%] md:max-w-2xl md:shrink-0 ${wide ? "lg:w-[65%] lg:max-w-none" : ""}`}>
+    <aside aria-label="Document source" className={`absolute inset-0 z-30 flex min-h-0 min-w-0 flex-col bg-background lg:static lg:w-[45%] lg:max-w-2xl lg:shrink-0 lg:border-s ${wide ? "xl:w-[65%] xl:max-w-none" : ""}`}>
       <header className="flex items-center gap-2 border-b p-3">
         <HugeiconsIcon icon={File01Icon} className="size-5 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-medium" title={source.name}>{source.name}</h2>
           {source.page && <p className="text-xs text-muted-foreground">Page {source.page}</p>}
         </div>
-        <Button variant="ghost" size="icon" className="hidden lg:inline-flex" aria-label={wide ? "Narrow document" : "Expand document"} title={wide ? "Narrow document" : "Expand document"} aria-pressed={wide} onClick={() => setWide(!wide)}>
+        <Button variant="ghost" size="icon" className="hidden xl:inline-flex" aria-label={wide ? "Narrow document" : "Expand document"} title={wide ? "Narrow document" : "Expand document"} aria-pressed={wide} onClick={() => setWide(!wide)}>
           <HugeiconsIcon icon={wide ? ArrowShrink01Icon : ArrowExpand01Icon} />
         </Button>
         <Button autoFocus variant="ghost" size="icon" aria-label="Close document" title="Close document" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} /></Button>

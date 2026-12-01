@@ -27,6 +27,8 @@ const active = () => find(options().model);
 const store = atom<State>({ model: active(), think: options().think && active().think, busy: false, status: "idle", progress: 0 });
 const { get, set: update } = store;
 export const useModel = store.use;
+// Lets the transcript subscribe to thinking without tracking download progress.
+export const useThinking = () => store.select((state) => state.think);
 let loading: Promise<void> | undefined;
 let gpu = false;
 
@@ -176,6 +178,9 @@ export function toggleThink() {
 // Whether thinking is on for the selected model
 export const thinks = () => get().think;
 
+// Reads the current model without subscribing during render.
+export const modelId = () => get().model.id;
+
 // Whether the selected model can call tools
 export const canCallTools = () => active().tools;
 
@@ -241,6 +246,7 @@ type Request = {
 // Streams one reply, calling onText with the full text so far, and returns any tool calls the model made
 export async function reply({ turns, signal, onText, limit, think = false, tools }: Request) {
   await load();
+  signal.throwIfAborted();
   let text = "";
   let thought = "";
   const calls: ChatCompletionToolCall[] = [];

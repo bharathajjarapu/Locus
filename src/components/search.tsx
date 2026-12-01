@@ -13,7 +13,8 @@ type Props = {
 
 export function Search({ open, setOpen, chats, onSelect }: Props) {
   const [query, setQuery] = useState("");
-  const found = chats.filter((chat) => chat.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const term = query.trim().toLowerCase();
+  const found = open ? chats.filter((chat) => chat.name.toLowerCase().includes(term)) : [];
 
   // Opens a chat and closes the dialog
   const pick = (id: string) => {
@@ -25,7 +26,7 @@ export function Search({ open, setOpen, chats, onSelect }: Props) {
     <Dialog open={open} onOpenChange={(next) => (setOpen(next), setQuery(""))}>
       <DialogContent className="gap-4 p-5">
         <DialogTitle className="pr-8 text-base font-semibold">Search chats</DialogTitle>
-        <Input autoFocus aria-label="Search by chat name" placeholder="Search by name…" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => event.key === "Enter" && found[0] && pick(found[0].id)} />
+        <Input autoFocus aria-label="Search by chat name" placeholder="Search by name…" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && found[0] && pick(found[0].id)} />
         <div className="max-h-[min(24rem,55dvh)] space-y-1 overflow-y-auto overscroll-contain">
           {found.map((chat) => (
             <Button key={chat.id} variant="ghost" className="h-10 w-full justify-start px-3 text-left" onClick={() => pick(chat.id)}>

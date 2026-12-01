@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "katex/dist/katex.min.css";
-@import "prismjs/themes/prism-tomorrow.min.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -8,69 +6,60 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --radius: 0.625rem;
+  --background: #f9f8f4;
+  --foreground: #222923;
+  --card: #fffefa;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #325a44;
+  --primary-foreground: #fffefa;
+  --secondary: #e7ede4;
+  --secondary-foreground: #263b2d;
+  --muted: #eeeee7;
+  --muted-foreground: #59645b;
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.85 0 0);
-  --input: oklch(0.85 0 0);
-  --ring: oklch(0.52 0 0);
+  --border: #dddfd6;
+  --input: #c4cbbf;
+  --ring: #47725a;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #eeeee8;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #e0e7de;
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chat: 44rem;
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #191d1a;
+  --foreground: #edf0ea;
+  --card: #222823;
+  --popover: #242b25;
+  --primary: #b5d1b9;
+  --primary-foreground: #18271d;
+  --secondary: #2b392f;
+  --secondary-foreground: #e2eee3;
+  --muted: #2a322b;
+  --muted-foreground: #aab6ab;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 20%);
-  --input: oklch(1 0 0 / 20%);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: #333d35;
+  --input: #465249;
+  --ring: #92b99c;
+  --sidebar: #141815;
+  --sidebar-accent: #29362d;
 }
 
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -113,36 +102,25 @@
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
-    overscroll-behavior: none;
   }
   button, a, [role="button"] {
     touch-action: manipulation;
   }
   ::selection {
-    background: color-mix(in oklch, var(--foreground) 18%, transparent);
+    background: color-mix(in oklch, var(--primary) 26%, var(--background));
     color: var(--foreground);
+  }
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
   }
 }
 
 /* Scrolls without showing a scrollbar */
 @utility no-scrollbar {
   scrollbar-width: none;
-}
-
-/* Chat edges fade under the top bar and composer, only across the chat column, with the scrollbar hidden */
-.fade {
-  --col: min(48rem, calc(100% - 2rem));
-  mask-image:
-    linear-gradient(to bottom, transparent, black 1.5rem, black calc(100% - 2.5rem), transparent calc(100% - 1rem)),
-    linear-gradient(to right, black calc(50% - var(--col) / 2), transparent calc(50% - var(--col) / 2), transparent calc(50% + var(--col) / 2), black calc(50% + var(--col) / 2));
-  mask-size: var(--col) 100%, 100% 100%;
-  mask-position: center;
-  mask-repeat: no-repeat;
-  scrollbar-width: none;
-}
-
-.fade::-webkit-scrollbar {
-  display: none;
 }
 
 @media (pointer: coarse) {
@@ -160,12 +138,6 @@
   }
   [data-slot="input-group"] {
     min-height: 44px;
-  }
-  [data-slot="sidebar-action"] {
-    top: 0;
-    width: 44px;
-    height: 44px;
-    opacity: 1;
   }
   [data-slot="switch"]::after,
   [data-slot="slider-thumb"]::after {
@@ -248,43 +220,9 @@
 .paper img { max-width: 100%; }
 .paper-page mark[data-highlight] { background: #fde68a; color: inherit; }
 
-/* Text that fills left to right as --p goes from 0% to 100% */
-.fill {
-  background: linear-gradient(90deg, var(--foreground) var(--p), var(--muted-foreground) var(--p));
-  background-clip: text;
-  color: transparent;
-}
-
-/* Moving highlight on text that is still working */
-.shimmer {
-  background: linear-gradient(90deg, var(--muted-foreground) 40%, var(--foreground) 50%, var(--muted-foreground) 60%) 100% 0 / 250% 100%;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 1.8s linear infinite;
-}
-
-@keyframes shimmer {
-  to {
-    background-position: -150% 0;
-  }
-}
-
-/* Theme switch crossfades the whole page */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.3s;
-  animation-timing-function: ease-in-out;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     scroll-behavior: auto !important;
     transition-duration: 0s !important;
-  }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  .shimmer {
-    animation: none;
   }
 }

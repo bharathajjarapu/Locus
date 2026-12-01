@@ -15,7 +15,7 @@ type Props = {
 } & Parameters<typeof General>[0];
 
 // Keeps settings in a sidebar on desktop and a section picker on mobile.
-export function Settings({ open, setOpen, ...props }: Props) {
+export default function Settings({ open, setOpen, ...props }: Props) {
   const [section, setSection] = useState("general");
   const panels = [
     { value: "general", label: "General", view: <General {...props} /> },
@@ -28,14 +28,14 @@ export function Settings({ open, setOpen, ...props }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="flex h-[36rem] max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
-        <DialogHeader className="shrink-0 border-b px-5 py-4">
-          <DialogTitle>Settings</DialogTitle>
+        <DialogHeader className="shrink-0 border-b px-5 py-5">
+          <DialogTitle className="text-lg font-semibold tracking-tight">Settings</DialogTitle>
         </DialogHeader>
         <div className="shrink-0 border-b px-5 py-3 sm:hidden">
           <Pick label="Settings section" items={panels} value={section} onChange={setSection} />
         </div>
         <Tabs value={section} onValueChange={setSection} orientation="vertical" className="min-h-0 flex-1 gap-0">
-          <TabsList aria-label="Settings sections" className="hidden h-full! w-40 shrink-0 justify-start gap-1 rounded-none border-r bg-muted/35 p-3 sm:flex">
+          <TabsList aria-label="Settings sections" className="hidden h-full! w-40 shrink-0 justify-start gap-1 rounded-none border-e bg-sidebar p-3 sm:flex">
             {panels.map((panel) => (
               <TabsTrigger key={panel.value} value={panel.value} className="h-9 flex-none px-3 data-active:shadow-none">{panel.label}</TabsTrigger>
             ))}

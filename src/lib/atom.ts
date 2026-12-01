@@ -12,11 +12,16 @@ export function atom<T extends object>(initial: T) {
     },
     use: () =>
       useSyncExternalStore(
-        (listener) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
+        subscribe,
         () => value,
       ),
+    select: <Result>(select: (value: T) => Result) =>
+      useSyncExternalStore(subscribe, () => select(value)),
   };
+
+  // Registers a listener for updates to this store.
+  function subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
 }

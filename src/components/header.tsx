@@ -1,8 +1,8 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, GhostIcon, Moon02Icon, Share08Icon, Sun03Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Compass01Icon, GhostIcon, Moon02Icon, Share08Icon, Sun03Icon } from "@hugeicons/core-free-icons";
 import { Pick } from "@/components/pick";
 import { Button } from "@/components/ui/button";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { useSaved } from "@/lib/saved";
 
 type Props = {
@@ -19,27 +19,40 @@ const formats = [
   { value: "html", label: "HTML page" },
 ];
 
-// Top bar floating over the chat
+// Identifies the workspace and first-run screen.
+export function Mark() {
+  return (
+    <span translate="no" className="inline-flex w-fit items-center gap-2.5 text-base font-semibold tracking-tight">
+      <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+        <HugeiconsIcon icon={Compass01Icon} size={18} aria-hidden="true" />
+      </span>
+      Locus
+    </span>
+  );
+}
+
+// Shows the current chat and its workspace controls.
 export function Header({ title, incognito, setIncognito, empty, onNew, onShare }: Props) {
   const [dark, setDark] = useSaved<boolean>("darkMode", true);
+  const { open, mobile } = useSidebar();
 
-  // Switches theme with a crossfade where supported
+  // Applies and saves the theme.
   function toggle() {
-    const apply = () => document.documentElement.classList.toggle("dark", !dark);
-    if (document.startViewTransition) document.startViewTransition(apply);
-    else apply();
+    document.documentElement.classList.toggle("dark", !dark);
     setDark(!dark);
   }
 
   return (
-    <header className="absolute inset-x-0 top-0 z-10 flex h-16 items-center gap-3 bg-background/90 px-3 backdrop-blur-xl sm:px-5">
+    <header className="flex min-h-14 shrink-0 items-center gap-2.5 border-b px-3 sm:px-4">
       <div className="flex items-center gap-1">
         <SidebarTrigger />
-        <Button variant="ghost" size="icon-sm" aria-label="New chat" onClick={onNew}>
-          <HugeiconsIcon icon={Add01Icon} />
-        </Button>
+        {(!open || mobile) && (
+          <Button variant="ghost" size="icon-sm" aria-label="New chat" title="New chat" onClick={onNew}>
+            <HugeiconsIcon icon={Add01Icon} />
+          </Button>
+        )}
       </div>
-      <span className="min-w-0 truncate text-sm font-medium">{title}</span>
+      <span className="min-w-0 truncate text-sm font-medium" title={title}>{title}</span>
       <div className="ml-auto flex shrink-0 items-center gap-1">
         {empty ? (
           <Button variant={incognito ? "secondary" : "ghost"} size="icon-lg" aria-label="Incognito" aria-pressed={incognito} title={incognito ? "Turn off incognito" : "Start an incognito chat"} onClick={() => setIncognito(!incognito)}>
@@ -50,7 +63,7 @@ export function Header({ title, incognito, setIncognito, empty, onNew, onShare }
             <HugeiconsIcon icon={Share08Icon} />
           </Pick>
         )}
-        <Button variant="ghost" size="icon-lg" aria-label={dark ? "Light mode" : "Dark mode"} onClick={toggle}>
+        <Button variant="ghost" size="icon-lg" aria-label={dark ? "Light mode" : "Dark mode"} title={dark ? "Light mode" : "Dark mode"} onClick={toggle}>
           <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} />
         </Button>
       </div>

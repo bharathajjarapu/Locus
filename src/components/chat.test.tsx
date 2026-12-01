@@ -31,7 +31,7 @@ export async function check() {
     await wait(() => !!host.querySelector('[data-slot="message"]:last-child .prose'));
     assert(host.querySelectorAll('[data-slot="message"]').length === 40, "Opening a chat rendered the entire history");
     assert(host.querySelector('[data-slot="message"]')?.textContent?.includes("Message 80"), "Wrong initial history window");
-    const pane = host.querySelector<HTMLElement>(".overflow-y-auto.fade")!;
+    const pane = host.querySelector<HTMLElement>('[data-slot="transcript"]')!;
     await wait(() => pane.scrollHeight - pane.scrollTop - pane.clientHeight < 5);
     const row = host.querySelector<HTMLElement>('[data-slot="message"]')!;
     pane.scrollTop = 100;
@@ -67,7 +67,7 @@ export async function check() {
     localStorage.setItem(`chat_meta_${id}`, "{");
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, "Save this message");
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    await wait(() => !!host.querySelector('button[aria-label="Send"]'));
+    await wait(() => !!host.querySelector('button[aria-label="Send"]:enabled'));
     host.querySelector<HTMLButtonElement>('button[aria-label="Send"]')!.click();
     await wait(() => getMessages(id).length === 122);
     assert(getMessages(id).at(-2)?.content === "Save this message" && writes === 1, "Completing a send lost history or saved it twice");
